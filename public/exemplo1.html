@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pessoa e Gastos com Distância Variada</title>
+  <script src="https://unpkg.com/aframe"></script>
+  <script src="https://unpkg.com/3d-force-graph-vr"></script>
+</head>
+<body style="margin: 0;">
+  <div id="graph"></div>
+
+  <script>
+    // Dados com frequência/recorrencia
+    const data = {
+      nodes: [
+        { id: 'Pessoa', tipo: 'pessoa' },
+        { id: 'Salário', tipo: 'receita', valor: 5000, recorrente: true },
+        { id: 'Freela', tipo: 'receita', valor: 1200, recorrente: false },
+        { id: 'Aluguel', tipo: 'gasto', valor: 1500, recorrente: true },
+        { id: 'Supermercado', tipo: 'gasto', valor: 800, recorrente: true },
+        { id: 'Internet', tipo: 'gasto', valor: 100, recorrente: true },
+        { id: 'Lazer', tipo: 'gasto', valor: 400, recorrente: false },
+        { id: 'PIX para Paula', tipo: 'gasto', valor: 300, recorrente: false },
+        { id: 'Empréstimo', tipo: 'gasto', valor: 2000, recorrente: false }
+      ],
+      links: [
+        { source: 'Salário', target: 'Pessoa', recorrente: true },
+        { source: 'Freela', target: 'Pessoa', recorrente: false },
+        { source: 'Pessoa', target: 'Aluguel', recorrente: true },
+        { source: 'Pessoa', target: 'Supermercado', recorrente: true },
+        { source: 'Pessoa', target: 'Internet', recorrente: true },
+        { source: 'Pessoa', target: 'Lazer', recorrente: false },
+        { source: 'Pessoa', target: 'PIX para Paula', recorrente: false },
+        { source: 'Pessoa', target: 'Empréstimo', recorrente: false }
+      ]
+    };
+
+    // Instancia o grafo
+    const Graph = ForceGraphVR()
+      (document.getElementById('graph'))
+      .graphData(data)
+      .nodeLabel(node => {
+        if (node.tipo === 'pessoa') return 'Pessoa';
+        return `${node.id}: R$${node.valor}`;
+      })
+      .nodeColor(node => {
+        if (node.tipo === 'pessoa') return 'orange';
+        return node.tipo === 'receita' ? 'green' : 'red';
+      })
+      .nodeVal(node => {
+        if (node.tipo === 'pessoa') return 10;
+        return node.valor / 500;
+      })
+      .linkDirectionalArrowLength(1.5)
+      .linkDirectionalArrowColor(() => 'white')
+      .linkWidth(1)
+      .backgroundColor('#000010')
+      // Aqui ajustamos a força da distância do link baseado na recorrencia:
+      .d3Force('link').distance(link => link.recorrente ? 50 : 150) // menor distância = nó mais perto
+      .onNodeClick(node => alert(`Você clicou em: ${node.id}`));
+  </script>
+</body>
+</html>
+

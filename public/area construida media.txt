@@ -1,0 +1,9 @@
+area_construida | media de valores do bairro | lat | log | valor
+23			4323			234	2    231
+23			4323			234	2    231
+
+23			4323			234	2    231
+
+23			4323			234	2    231
+
+23			4323			234	2    ???

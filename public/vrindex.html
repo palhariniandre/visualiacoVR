@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Página com Botões de Exemplos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #003366;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 20px;
+    }
+
+    header img {
+      height: 100px;
+    }
+
+    main {
+      padding: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      margin-bottom: 40px;
+      color: #003366;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 20px;
+    }
+
+    button {
+      padding: 15px 30px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background: #003366;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #0055aa;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="Dístico.png" alt="UFSM Logo">
+    <img src="logo-ufg.webp" alt="UFG Logo">
+    <img src="3070941.jpg" alt="Receita Federal Logo">
+  </header>
+
+  <main>
+    <h1>Selecione um Exemplo</h1>
+    <div class="buttons">
+      <button onclick="location.href='exemplo1.html'">Exemplo 1</button>
+      <button onclick="location.href='exemplo2.html'">Exemplo 2</button>
+      <button onclick="location.href='https://vasturiano.github.io/3d-force-graph-vr/example/large-graph/'">Exemplo 3</button>
+    </div>
+  </main>
+</body>
+</html>
+

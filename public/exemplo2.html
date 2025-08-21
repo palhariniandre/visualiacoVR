@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Resumo Financeiro Familiar</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      color: #333;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 40px;
+    }
+    th, td {
+      border: 1px solid #999;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th {
+      background: #333;
+      color: #fff;
+    }
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+    #btn-vr {
+      display: block;
+      margin: 20px auto;
+      padding: 12px 24px;
+      background: #333;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    #btn-vr:hover {
+      background: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Resumo Financeiro Familiar</h1>
+
+  <button id="btn-vr" onclick="abrirVR()">Abrir Visualização em VR</button>
+
+  <div id="tables"></div>
+
+  <script>
+    // Mesmo dado
+    const data = {
+      nodes: [
+        { id: 'Pessoa1', nome: 'João', tipo: 'pessoa', profissao: 'Desenvolvedor' },
+        { id: 'Salário João', tipo: 'receita', valor: 8000, categoria: 'trabalho' },
+        { id: 'Freela João', tipo: 'receita', valor: 2500, categoria: 'extra' },
+        { id: 'Dividendos João', tipo: 'receita', valor: 800, categoria: 'investimento' },
+        { id: 'Aluguel João', tipo: 'gasto', valor: 2200, categoria: 'moradia' },
+        { id: 'Supermercado João', tipo: 'gasto', valor: 1200, categoria: 'alimentacao' },
+        { id: 'Internet João', tipo: 'gasto', valor: 150, categoria: 'utilidades' },
+        { id: 'Streaming João', tipo: 'gasto', valor: 80, categoria: 'lazer' },
+        { id: 'Academia João', tipo: 'gasto', valor: 120, categoria: 'saude' },
+        { id: 'Uber João', tipo: 'gasto', valor: 400, categoria: 'transporte' },
+
+        { id: 'Pessoa2', nome: 'Maria', tipo: 'pessoa', profissao: 'Médica' },
+        { id: 'Salário Maria', tipo: 'receita', valor: 12000, categoria: 'trabalho' },
+        { id: 'Consultório Maria', tipo: 'receita', valor: 5000, categoria: 'extra' },
+        { id: 'Investimentos Maria', tipo: 'receita', valor: 3000, categoria: 'investimento' },
+        { id: 'Casa Maria', tipo: 'gasto', valor: 3500, categoria: 'moradia' },
+        { id: 'Carro Maria', tipo: 'gasto', valor: 1200, categoria: 'transporte' },
+        { id: 'Plano Saúde Maria', tipo: 'gasto', valor: 800, categoria: 'saude' },
+        { id: 'Educação Filhos Maria', tipo: 'gasto', valor: 2000, categoria: 'educacao' },
+        { id: 'Supermercado Maria', tipo: 'gasto', valor: 1800, categoria: 'alimentacao' },
+        { id: 'Viagens Maria', tipo: 'gasto', valor: 2500, categoria: 'lazer' },
+
+        { id: 'Pessoa3', nome: 'Pedro', tipo: 'pessoa', profissao: 'Aposentado' },
+        { id: 'Aposentadoria Pedro', tipo: 'receita', valor: 4500, categoria: 'trabalho' },
+        { id: 'Aluguel Imóvel Pedro', tipo: 'receita', valor: 2200, categoria: 'investimento' },
+        { id: 'Pensão Pedro', tipo: 'receita', valor: 1500, categoria: 'beneficio' },
+        { id: 'Remédios Pedro', tipo: 'gasto', valor: 600, categoria: 'saude' },
+        { id: 'Contas Casa Pedro', tipo: 'gasto', valor: 800, categoria: 'utilidades' },
+        { id: 'Supermercado Pedro', tipo: 'gasto', valor: 900, categoria: 'alimentacao' },
+        { id: 'Lazer Pedro', tipo: 'gasto', valor: 500, categoria: 'lazer' },
+        { id: 'Doações Pedro', tipo: 'gasto', valor: 300, categoria: 'caridade' },
+
+        { id: 'Pessoa4', nome: 'Ana', tipo: 'pessoa', profissao: 'Estudante' },
+        { id: 'Bolsa Ana', tipo: 'receita', valor: 800, categoria: 'beneficio' },
+        { id: 'Trabalho Part-time Ana', tipo: 'receita', valor: 1200, categoria: 'trabalho' },
+        { id: 'Mesada Ana', tipo: 'receita', valor: 500, categoria: 'familia' },
+        { id: 'Universidade Ana', tipo: 'gasto', valor: 1500, categoria: 'educacao' },
+        { id: 'Moradia Ana', tipo: 'gasto', valor: 800, categoria: 'moradia' },
+        { id: 'Alimentação Ana', tipo: 'gasto', valor: 400, categoria: 'alimentacao' },
+        { id: 'Livros Ana', tipo: 'gasto', valor: 200, categoria: 'educacao' },
+        { id: 'Lazer Ana', tipo: 'gasto', valor: 300, categoria: 'lazer' },
+
+        { id: 'Pessoa5', nome: 'Carlos', tipo: 'pessoa', profissao: 'Empresário' },
+        { id: 'Empresa Carlos', tipo: 'receita', valor: 15000, categoria: 'trabalho' },
+        { id: 'Imóveis Carlos', tipo: 'receita', valor: 8000, categoria: 'investimento' },
+        { id: 'Ações Carlos', tipo: 'receita', valor: 4000, categoria: 'investimento' },
+        { id: 'Escritório Carlos', tipo: 'gasto', valor: 3000, categoria: 'trabalho' },
+        { id: 'Casa Carlos', tipo: 'gasto', valor: 5000, categoria: 'moradia' },
+        { id: 'Carros Carlos', tipo: 'gasto', valor: 2500, categoria: 'transporte' },
+        { id: 'Funcionários Carlos', tipo: 'gasto', valor: 8000, categoria: 'trabalho' },
+        { id: 'Impostos Carlos', tipo: 'gasto', valor: 6000, categoria: 'impostos' },
+        { id: 'Investimentos Carlos', tipo: 'gasto', valor: 5000, categoria: 'investimento' }
+      ]
+    };
+
+    const container = document.getElementById('tables');
+
+    const pessoas = data.nodes.filter(n => n.tipo === 'pessoa');
+
+    pessoas.forEach(pessoa => {
+      const receitas = data.nodes.filter(n => n.tipo === 'receita' && n.id.includes(pessoa.nome));
+      const gastos = data.nodes.filter(n => n.tipo === 'gasto' && n.id.includes(pessoa.nome));
+
+      let html = `<h2>${pessoa.nome} (${pessoa.profissao})</h2>`;
+      html += `<table>
+        <thead>
+          <tr><th>Tipo</th><th>Descrição</th><th>Valor (R$)</th><th>Categoria</th></tr>
+        </thead>
+        <tbody>`;
+
+      receitas.forEach(r => {
+        html += `<tr>
+          <td>Receita</td>
+          <td>${r.id}</td>
+          <td>${r.valor.toLocaleString('pt-BR')}</td>
+          <td>${r.categoria}</td>
+        </tr>`;
+      });
+
+      gastos.forEach(g => {
+        html += `<tr>
+          <td>Gasto</td>
+          <td>${g.id}</td>
+          <td>${g.valor.toLocaleString('pt-BR')}</td>
+          <td>${g.categoria}</td>
+        </tr>`;
+      });
+
+      html += `</tbody></table>`;
+
+      container.innerHTML += html;
+    });
+
+    function abrirVR() {
+      // Substitua 'vr.html' pelo caminho correto do seu grafo VR
+      window.open('vr.html', '_blank');
+    }
+  </script>
+
+</body>
+</html>
+

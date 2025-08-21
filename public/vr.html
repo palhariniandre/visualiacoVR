@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rede Financeira Familiar - VR Graph</title>
+  <script src="https://unpkg.com/aframe"></script>
+  <script src="https://unpkg.com/3d-force-graph-vr"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #000;
+      color: white;
+    }
+    #info {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 100;
+      background: rgba(0,0,0,0.8);
+      padding: 10px;
+      border-radius: 5px;
+      max-width: 300px;
+    }
+    #controls {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      z-index: 100;
+      background: rgba(0,0,0,0.8);
+      padding: 10px;
+      border-radius: 5px;
+    }
+    button {
+      margin: 5px;
+      padding: 5px 10px;
+      background: #333;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #555;
+    }
+  </style>
+</head>
+<body>
+  <div id="info">
+    <h3>Rede Financeira Familiar</h3>
+    <p>Clique nos nós para ver detalhes</p>
+    <div id="nodeInfo"></div>
+  </div>
+  
+  <div id="controls">
+    <button onclick="focusPerson('Pessoa1')">Foco João</button>
+    <button onclick="focusPerson('Pessoa2')">Foco Maria</button>
+    <button onclick="focusPerson('Pessoa3')">Foco Pedro</button>
+    <button onclick="focusPerson('Pessoa4')">Foco Ana</button>
+    <button onclick="focusPerson('Pessoa5')">Foco Carlos</button>
+    <button onclick="resetView()">Reset</button>
+  </div>
+
+  <div id="graph"></div>
+
+  <script>
+    // Dados expandidos com mais pessoas, gastos e receitas
+    const data = {
+      nodes: [
+        // Pessoa 1 - João (Desenvolvedor)
+        { id: 'Pessoa1', nome: 'João', tipo: 'pessoa', profissao: 'Desenvolvedor' },
+        { id: 'Salário João', tipo: 'receita', valor: 8000, categoria: 'trabalho' },
+        { id: 'Freela João', tipo: 'receita', valor: 2500, categoria: 'extra' },
+        { id: 'Dividendos João', tipo: 'receita', valor: 800, categoria: 'investimento' },
+        { id: 'Aluguel João', tipo: 'gasto', valor: 2200, categoria: 'moradia' },
+        { id: 'Supermercado João', tipo: 'gasto', valor: 1200, categoria: 'alimentacao' },
+        { id: 'Internet João', tipo: 'gasto', valor: 150, categoria: 'utilidades' },
+        { id: 'Streaming João', tipo: 'gasto', valor: 80, categoria: 'lazer' },
+        { id: 'Academia João', tipo: 'gasto', valor: 120, categoria: 'saude' },
+        { id: 'Uber João', tipo: 'gasto', valor: 400, categoria: 'transporte' },
+
+        // Pessoa 2 - Maria (Médica)
+        { id: 'Pessoa2', nome: 'Maria', tipo: 'pessoa', profissao: 'Médica' },
+        { id: 'Salário Maria', tipo: 'receita', valor: 12000, categoria: 'trabalho' },
+        { id: 'Consultório Maria', tipo: 'receita', valor: 5000, categoria: 'extra' },
+        { id: 'Investimentos Maria', tipo: 'receita', valor: 3000, categoria: 'investimento' },
+        { id: 'Casa Maria', tipo: 'gasto', valor: 3500, categoria: 'moradia' },
+        { id: 'Carro Maria', tipo: 'gasto', valor: 1200, categoria: 'transporte' },
+        { id: 'Plano Saúde Maria', tipo: 'gasto', valor: 800, categoria: 'saude' },
+        { id: 'Educação Filhos Maria', tipo: 'gasto', valor: 2000, categoria: 'educacao' },
+        { id: 'Supermercado Maria', tipo: 'gasto', valor: 1800, categoria: 'alimentacao' },
+        { id: 'Viagens Maria', tipo: 'gasto', valor: 2500, categoria: 'lazer' },
+
+        // Pessoa 3 - Pedro (Aposentado)
+        { id: 'Pessoa3', nome: 'Pedro', tipo: 'pessoa', profissao: 'Aposentado' },
+        { id: 'Aposentadoria Pedro', tipo: 'receita', valor: 4500, categoria: 'trabalho' },
+        { id: 'Aluguel Imóvel Pedro', tipo: 'receita', valor: 2200, categoria: 'investimento' },
+        { id: 'Pensão Pedro', tipo: 'receita', valor: 1500, categoria: 'beneficio' },
+        { id: 'Remédios Pedro', tipo: 'gasto', valor: 600, categoria: 'saude' },
+        { id: 'Contas Casa Pedro', tipo: 'gasto', valor: 800, categoria: 'utilidades' },
+        { id: 'Supermercado Pedro', tipo: 'gasto', valor: 900, categoria: 'alimentacao' },
+        { id: 'Lazer Pedro', tipo: 'gasto', valor: 500, categoria: 'lazer' },
+        { id: 'Doações Pedro', tipo: 'gasto', valor: 300, categoria: 'caridade' },
+
+        // Pessoa 4 - Ana (Estudante)
+        { id: 'Pessoa4', nome: 'Ana', tipo: 'pessoa', profissao: 'Estudante' },
+        { id: 'Bolsa Ana', tipo: 'receita', valor: 800, categoria: 'beneficio' },
+        { id: 'Trabalho Part-time Ana', tipo: 'receita', valor: 1200, categoria: 'trabalho' },
+        { id: 'Mesada Ana', tipo: 'receita', valor: 500, categoria: 'familia' },
+        { id: 'Universidade Ana', tipo: 'gasto', valor: 1500, categoria: 'educacao' },
+        { id: 'Moradia Ana', tipo: 'gasto', valor: 800, categoria: 'moradia' },
+        { id: 'Alimentação Ana', tipo: 'gasto', valor: 400, categoria: 'alimentacao' },
+        { id: 'Livros Ana', tipo: 'gasto', valor: 200, categoria: 'educacao' },
+        { id: 'Lazer Ana', tipo: 'gasto', valor: 300, categoria: 'lazer' },
+
+        // Pessoa 5 - Carlos (Empresário)
+        { id: 'Pessoa5', nome: 'Carlos', tipo: 'pessoa', profissao: 'Empresário' },
+        { id: 'Empresa Carlos', tipo: 'receita', valor: 15000, categoria: 'trabalho' },
+        { id: 'Imóveis Carlos', tipo: 'receita', valor: 8000, categoria: 'investimento' },
+        { id: 'Ações Carlos', tipo: 'receita', valor: 4000, categoria: 'investimento' },
+        { id: 'Escritório Carlos', tipo: 'gasto', valor: 3000, categoria: 'trabalho' },
+        { id: 'Casa Carlos', tipo: 'gasto', valor: 5000, categoria: 'moradia' },
+        { id: 'Carros Carlos', tipo: 'gasto', valor: 2500, categoria: 'transporte' },
+        { id: 'Funcionários Carlos', tipo: 'gasto', valor: 8000, categoria: 'trabalho' },
+        { id: 'Impostos Carlos', tipo: 'gasto', valor: 6000, categoria: 'impostos' },
+        { id: 'Investimentos Carlos', tipo: 'gasto', valor: 5000, categoria: 'investimento' }
+      ],
+      links: [
+        // Links João
+        { source: 'Salário João', target: 'Pessoa1' },
+        { source: 'Freela João', target: 'Pessoa1' },
+        { source: 'Dividendos João', target: 'Pessoa1' },
+        { source: 'Pessoa1', target: 'Aluguel João' },
+        { source: 'Pessoa1', target: 'Supermercado João' },
+        { source: 'Pessoa1', target: 'Internet João' },
+        { source: 'Pessoa1', target: 'Streaming João' },
+        { source: 'Pessoa1', target: 'Academia João' },
+        { source: 'Pessoa1', target: 'Uber João' },
+
+        // Links Maria
+        { source: 'Salário Maria', target: 'Pessoa2' },
+        { source: 'Consultório Maria', target: 'Pessoa2' },
+        { source: 'Investimentos Maria', target: 'Pessoa2' },
+        { source: 'Pessoa2', target: 'Casa Maria' },
+        { source: 'Pessoa2', target: 'Carro Maria' },
+        { source: 'Pessoa2', target: 'Plano Saúde Maria' },
+        { source: 'Pessoa2', target: 'Educação Filhos Maria' },
+        { source: 'Pessoa2', target: 'Supermercado Maria' },
+        { source: 'Pessoa2', target: 'Viagens Maria' },
+
+        // Links Pedro
+        { source: 'Aposentadoria Pedro', target: 'Pessoa3' },
+        { source: 'Aluguel Imóvel Pedro', target: 'Pessoa3' },
+        { source: 'Pensão Pedro', target: 'Pessoa3' },
+        { source: 'Pessoa3', target: 'Remédios Pedro' },
+        { source: 'Pessoa3', target: 'Contas Casa Pedro' },
+        { source: 'Pessoa3', target: 'Supermercado Pedro' },
+        { source: 'Pessoa3', target: 'Lazer Pedro' },
+        { source: 'Pessoa3', target: 'Doações Pedro' },
+
+        // Links Ana
+        { source: 'Bolsa Ana', target: 'Pessoa4' },
+        { source: 'Trabalho Part-time Ana', target: 'Pessoa4' },
+        { source: 'Mesada Ana', target: 'Pessoa4' },
+        { source: 'Pessoa4', target: 'Universidade Ana' },
+        { source: 'Pessoa4', target: 'Moradia Ana' },
+        { source: 'Pessoa4', target: 'Alimentação Ana' },
+        { source: 'Pessoa4', target: 'Livros Ana' },
+        { source: 'Pessoa4', target: 'Lazer Ana' },
+
+        // Links Carlos
+        { source: 'Empresa Carlos', target: 'Pessoa5' },
+        { source: 'Imóveis Carlos', target: 'Pessoa5' },
+        { source: 'Ações Carlos', target: 'Pessoa5' },
+        { source: 'Pessoa5', target: 'Escritório Carlos' },
+        { source: 'Pessoa5', target: 'Casa Carlos' },
+        { source: 'Pessoa5', target: 'Carros Carlos' },
+        { source: 'Pessoa5', target: 'Funcionários Carlos' },
+        { source: 'Pessoa5', target: 'Impostos Carlos' },
+        { source: 'Pessoa5', target: 'Investimentos Carlos' },
+
+        // Conexões entre pessoas (empréstimos, doações, etc.)
+        { source: 'Pessoa1', target: 'Pessoa2', tipo: 'emprestimo', valor: 1500, descricao: 'Empréstimo para João' },
+        { source: 'Pessoa2', target: 'Pessoa4', tipo: 'ajuda', valor: 500, descricao: 'Ajuda para estudos' },
+        { source: 'Pessoa3', target: 'Pessoa4', tipo: 'mesada', valor: 500, descricao: 'Mesada mensal' },
+        { source: 'Pessoa5', target: 'Pessoa1', tipo: 'pagamento', valor: 2500, descricao: 'Pagamento freelance' },
+        { source: 'Pessoa3', target: 'Pessoa2', tipo: 'consulta', valor: 300, descricao: 'Consulta médica' },
+        { source: 'Pessoa5', target: 'Pessoa3', tipo: 'aluguel', valor: 2200, descricao: 'Aluguel do imóvel' }
+      ]
+    };
+
+    let graph;
+
+    // Função para obter cor por categoria
+    function getColorByCategory(categoria) {
+      const colors = {
+        'trabalho': '#4CAF50',
+        'investimento': '#2196F3',
+        'extra': '#FF9800',
+        'beneficio': '#9C27B0',
+        'familia': '#E91E63',
+        'moradia': '#795548',
+        'alimentacao': '#FF5722',
+        'transporte': '#607D8B',
+        'saude': '#F44336',
+        'educacao': '#3F51B5',
+        'lazer': '#FFEB3B',
+        'utilidades': '#9E9E9E',
+        'caridade': '#8BC34A',
+        'impostos': '#FF1744'
+      };
+      return colors[categoria] || '#FFF';
+    }
+
+    // Cria o grafo VR
+    graph = ForceGraphVR()
+      (document.getElementById('graph'))
+      .graphData(data)
+      .nodeLabel(node => {
+        if (node.tipo === 'pessoa') {
+          return `${node.nome} (${node.profissao})`;
+        }
+        return `${node.id}: R$${node.valor.toLocaleString('pt-BR')}`;
+      })
+      .nodeColor(node => {
+        if (node.tipo === 'pessoa') return '#FF6B35';
+        if (node.categoria) return getColorByCategory(node.categoria);
+        return node.tipo === 'receita' ? '#4CAF50' : '#F44336';
+      })
+      .nodeVal(node => {
+        if (node.tipo === 'pessoa') return 15;
+        return Math.max(3, node.valor / 1000);
+      })
+      .linkDirectionalArrowLength(node => node.tipo ? 3 : 1.5)
+      .linkDirectionalArrowColor(link => link.tipo ? '#FFD700' : '#FFFFFF')
+      .linkWidth(link => link.tipo ? 3 : 1)
+      .linkColor(link => link.tipo ? '#FFD700' : '#FFFFFF')
+      .backgroundColor('#0a0a0a')
+      .onNodeClick(node => {
+        let info = '';
+        if (node.tipo === 'pessoa') {
+          info = `<strong>${node.nome}</strong><br>Profissão: ${node.profissao}`;
+        } else {
+          info = `<strong>${node.id}</strong><br>Valor: R$${node.valor.toLocaleString('pt-BR')}<br>Categoria: ${node.categoria || 'N/A'}`;
+        }
+        document.getElementById('nodeInfo').innerHTML = info;
+      })
+      .onLinkClick(link => {
+        if (link.tipo) {
+          document.getElementById('nodeInfo').innerHTML = 
+            `<strong>Conexão:</strong> ${link.descricao}<br>Valor: R$${link.valor.toLocaleString('pt-BR')}`;
+        }
+      });
+
+    // Funções de controle
+    function focusPerson(personId) {
+      const person = data.nodes.find(n => n.id === personId);
+      if (person) {
+        graph.cameraPosition(
+          { x: person.x || 0, y: person.y || 0, z: (person.z || 0) + 100 },
+          person,
+          3000
+        );
+      }
+    }
+
+    function resetView() {
+      graph.cameraPosition({ x: 0, y: 0, z: 300 }, { x: 0, y: 0, z: 0 }, 3000);
+    }
+
+    // Adiciona controles de teclado
+    document.addEventListener('keydown', (event) => {
+      switch(event.key) {
+        case '1': focusPerson('Pessoa1'); break;
+        case '2': focusPerson('Pessoa2'); break;
+        case '3': focusPerson('Pessoa3'); break;
+        case '4': focusPerson('Pessoa4'); break;
+        case '5': focusPerson('Pessoa5'); break;
+        case 'r': resetView(); break;
+      }
+    });
+  </script>
+</body>
+</html>
+
